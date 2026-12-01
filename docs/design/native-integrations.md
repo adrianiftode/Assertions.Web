@@ -2,7 +2,7 @@
 
 - **Status:** Proposed — design record only. Nothing is implemented, no files outside this document are modified.
 - **Date:** 2026-12-01
-- **Updated:** 2026-12-01 — the six open questions resolved (see §13); MSTest `Assert.Scope` interplay and analyzer cooperation verified against MSTest source and recorded (§8).
+- **Updated:** 2026-12-01 — the six open questions resolved (§14); MSTest `Assert.Scope`/analyzer findings recorded (§8); xUnit exception strategy amended to zero-dependency (D8, §5.1); popularity data and sequencing added (§13); the xUnit coding plan added as a separate document (`native-integrations-xunit-plan.md`).
 - **Scope:** three new packages extending the Assertions.Web family to the native assertion APIs of xUnit, NUnit and MSTest.
 
 ---
@@ -60,7 +60,7 @@ These principles are the review's conclusions and drive every decision below.
 
 | Framework | Surface | Exception |
 |---|---|---|
-| xUnit | Flat, `void`, subject-first extension methods on `HttpResponseMessage` | `XunitException` (v3: implements `IAssertionException`) |
+| xUnit | Flat, `void`, subject-first extension methods on `HttpResponseMessage` | own `HttpAssertFailedException : Exception` implementing a self-declared `IAssertionException` marker (name-matched by xUnit v3); **zero xunit dependency** (see D8) |
 | NUnit | Custom constraints for the declarative assertions + one flat `Satisfies` extension for the escape hatch | `AssertionException` (raised by `Assert.That`) |
 | MSTest | Extension methods on the `Assert` instance, invoked through the `Assert.That` singleton | `AssertFailedException` |
 
@@ -140,7 +140,7 @@ Public assertions are synchronous in all three frameworks' culture. The `Func<TM
 
 | Package | Dependency floor | TFMs |
 |---|---|---|
-| `Assertions.Web.Xunit` | reference `xunit.v3.assert` (works transitively in v2 projects; v2 has no failure-cause concept to degrade) | `netstandard2.0` |
+| `Assertions.Web.Xunit` | **no xunit dependency at all**: a self-declared `IAssertionException` marker interface makes xUnit v3 classify failures as assertions (the interface is name-matched, in any namespace), and v2 treats any thrown exception as a failure. Referencing `xunit.assert` (v2) or `xunit.v3.assert` would break the other generation: both export `Xunit.Assert`, so a test project on the other version gets an ambiguous `Assert`. | `netstandard2.0` |
 | `Assertions.Web.NUnit` | NUnit 4.x initially: NUnit 5 (GA 2026-09-27) is not yet widely adopted. At implementation time, if 5.x is the mainstream, target 5.x **only** and skip 4.x — supporting both has no point (resolution Q4). The link-compilation machinery (`NUNIT5` symbol, `FAV8`/`AAV` pattern) is reserved for whichever major is chosen. | NUnit 4: `netstandard2.0` asset if available; the NUnit 5 build must multi-target `net462;net8.0;net10.0` — NUnit 5 dropped `netstandard2.0` |
 | `Assertions.Web.MSTest` | `MSTest.TestFramework` ≥ 4.0 (v3 is not binary compatible) | `netstandard2.0` (TestFramework 4.x still ships it) |
 
@@ -152,7 +152,9 @@ The `givenModelStructure` inference-aid parameter (values ignored, kept for anon
 
 ### D10 — Whole-body equivalence delegates to the native engine
 
-`IsEquivalentTo` / `Is.HttpBodyEquivalentTo` / `Assert.That.IsEquivalentTo` deserialize into the expected type (preserving the "unmapped JSON properties are not compared" contract) and then delegate to the host engine: xUnit `Assert.Equivalent`, NUnit `Is.EqualTo`, MSTest `Assert.AreEquivalent`. Semantics diverge per framework (ordering, member inclusion); that divergence is documented per package, consistent with the existing "framework defaults and configuration affect the result" contract.
+`IsEquivalentTo` / `Is.HttpBodyEquivalentTo` / `Assert.That.IsEquivalentTo` deserialize into the expected type (preserving the "unmapped JSON properties are not compared" contract) and then delegate to the host engine: NUnit `Is.EqualTo`, MSTest `Assert.AreEquivalent`. Semantics diverge per framework (ordering, member inclusion); that divergence is documented per package, consistent with the existing "framework defaults and configuration affect the result" contract.
+
+**xUnit exception (D8 × D10):** the zero-dependency exception strategy means the xUnit package has no xUnit engine to call (`Assert.Equivalent` lives in `xunit.assert`/`xunit.v3.assert`, which would reintroduce the ambiguous-`Assert` problem). `IsEquivalentTo` is therefore deferred to Milestone 2 of the coding plan, with a decision between an in-package object-graph comparer and dropping the member from xUnit. NUnit and MSTest delegate as stated.
 
 ### D11 — Multi-condition `Satisfies`
 
@@ -198,7 +200,7 @@ So an NUnit constraint chain re-reads content exactly like the fluent chain does
 | **B. Flat subject-first extensions** `response.Is200Ok()` | **Accepted.** The shape xUnit projects already accept from Shouldly/FA; `void` return (no invented `.And` chain). |
 | **C. `Assert.Be200Ok` via C# 14 static extension members** | Rejected as primary (compiler floor, VB/F# invisibility, analyzer blindness). Possible secondary opt-in later. |
 | **D. Source package partial `Assert`** (`xunit.v3.assert.source`) | Rejected: cannot ship as a binary NuGet package. |
-| **E. Zero-dependency exception** — own `HttpAssertFailedException : Exception` implementing a locally declared `IAssertionException` | Viable alternative to referencing `xunit.v3.assert` (xUnit v3 matches the interface *by name*, in any namespace; v2 treats any exception as failure). D8 prefers referencing `xunit.v3.assert` and throwing `XunitException`; E remains the fallback if the dependency proves undesirable. |
+| **E. Zero-dependency exception** — own `HttpAssertFailedException : Exception` implementing a self-declared `IAssertionException` | **Accepted (D8).** Referencing `xunit.assert` or `xunit.v3.assert` breaks the other generation: both export `Xunit.Assert`, so the opposite-generation test project gets an ambiguous `Assert`. xUnit v3 matches the marker interface *by name*, in any namespace; v2 treats any thrown exception as a failure. |
 
 ### 5.2 NUnit
 
@@ -302,7 +304,7 @@ Assert.That.Satisfies<IEnumerable<Comment>>(response, comments =>
 
 | Framework | Native exception | Dump attachment | Soft-assertion interplay |
 |---|---|---|---|
-| xUnit v2/v3 | `XunitException` (v3: implements `IAssertionException` → `FailureCause.Assertion`) | appended to the exception message | none built-in — `Satisfies` catches the first inner failure and rethrows with the dump |
+| xUnit v2/v3 | own `HttpAssertFailedException` implementing a self-declared `IAssertionException` (v3 name-matches it → `FailureCause.Assertion`; v2 needs no special type) | appended to the exception message | none built-in — `Satisfies` catches the first inner failure and rethrows with the dump |
 | NUnit 4/5 | `AssertionException` via `Assert.That` | appended in a `ConstraintResult.WriteMessageTo` override | `Assert.Multiple` accumulates — dump suppression must be `AsyncLocal`, copied from `ShouldlyWebFailure` |
 | MSTest 4.x | `AssertFailedException : UnitTestAssertException` | appended to the message; 4.4+ optionally `ExpectedText`/`ActualText` for structured IDE rendering | `Assert.Scope()` collects `AssertFailedException` — works only because the native type is thrown |
 
@@ -366,7 +368,7 @@ GA Nov 2025 (.NET 10): `extension(T receiver)` blocks; instance/static extension
 
 1. **`netstandard2.0` survives for xUnit and MSTest**, breaks for NUnit 5 (see D8).
 2. **Major-version splits:** NUnit 4/5 and MSTest 3/4 are binary-incompatible boundaries; floors per D8. MSTest 3 users are excluded; for NUnit, one major is chosen at implementation time by adoption (Q4) — no dual-package commitment.
-3. **xUnit v2/v3 from one package:** a v3-referencing package works transitively in v2 projects; v2 has no failure-cause concept to degrade. The repo's own tests (xunit 2.9.3) exercise whichever side is chosen.
+3. **xUnit v2/v3 from one package:** the zero-dependency exception (D8) makes one package work in both generations without ambiguous `Xunit.Assert` references; v2 has no failure-cause concept to degrade. The repo's own tests (xunit 2.9.3) exercise the v2 side, the new spec project the v3 side.
 4. **Compiler level:** the repo already builds `LangVersion=latest` on modern SDKs; C# 14 syntax compiles, but any shipped extension member silently requires C# 14 at *consumer* compile time — a commitment package metadata cannot declare.
 5. **Test matrix growth:** each integration needs its own test project under its own runner (specs cannot run under xUnit): `Sample.Api.*.Tests` × 2 TFMs, plus adapter/framework entries in `Directory.Packages.props` (central package management, same `VersionOverride` discipline).
 6. **Release topology:** each new package needs `eng/ReleasePackages.props` (`WatchDirectories`, `DependsOn=HttpMessageFormatter`) and appveyor `artifacts`/`deploy` entries.
@@ -389,11 +391,32 @@ GA Nov 2025 (.NET 10): `extension(T receiver)` blocks; instance/static extension
 | Legacy warts | Drop `givenModelStructure` | Asymmetric surface vs fluent packages, in exchange for a cleaner new API |
 | Whole-body equivalence | Delegate to each native engine | Per-framework semantic drift, consistent with existing "framework defaults affect the result" contract |
 
-**Overall:** if only one native integration ships first, it should be **NUnit** — the only framework whose native extension point is first-class, and whose integration ceiling (composition, `Assert.Multiple`, standard message layout) is materially higher than what extension methods can achieve for xUnit or MSTest. The versioning question it raises (one NUnit major, chosen by adoption) is one this repository already handles elsewhere (FluentAssertions 6/7 vs 8).
+**Sequencing:** see §13 — the decision is to implement **xUnit first**, not NUnit: the most popular framework by a wide margin, and the lowest-risk integration (no constraint base-class version risk, no experimental APIs, and, after D8's amendment, zero test-framework package dependency).
 
 ---
 
-## 13. Open questions — resolutions (2026-12-01)
+## 13. Popularity and sequencing (2026-12-01)
+
+Cumulative NuGet downloads at the time of writing (NuGet gallery search API, 2026-12-01):
+
+| Package | Total downloads | Latest stable |
+|---|---|---|
+| xunit | 1,174,885,970 | 2.9.3 |
+| xunit.v3 | 77,823,840 | 4.0.3 |
+| NUnit | 755,971,390 | 5.0.0 |
+| MSTest.TestFramework | 525,713,697 | 4.5.3 |
+| FluentAssertions (context) | 832,406,628 | 8.11.0 |
+
+Decisions:
+
+- **xUnit is the most popular flavour and ships first.** It is ~1.5× NUnit and ~2.2× MSTest.TestFramework in cumulative downloads, and it is the cheapest, most stable integration in this design: no constraint base-class version risk (NUnit 4 vs 5), no experimental APIs (MSTest `Assert.Scope`), and — after D8's zero-dependency exception — no test-framework package dependency at all.
+- The installed base is still predominantly xunit 2.x (latest stable 2.9.3; v3 at ~78M downloads). This validates the single-package v2/v3 design: the v2 smoke project in the coding plan proves it.
+- Sequencing: **xUnit → NUnit → MSTest.** NUnit second (its 4-vs-5 adoption question matures meanwhile; it is the largest integration). MSTest third (final design, but benefits from MSTest 4.x stabilization).
+- The implementable coding plan for the xUnit package lives in a separate document: [`native-integrations-xunit-plan.md`](native-integrations-xunit-plan.md).
+
+---
+
+## 14. Open questions — resolutions (2026-12-01)
 
 | # | Question | Resolution |
 |---|---|---|
