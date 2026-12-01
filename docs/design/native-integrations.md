@@ -2,6 +2,7 @@
 
 - **Status:** Proposed — design record only. Nothing is implemented, no files outside this document are modified.
 - **Date:** 2026-12-01
+- **Updated:** 2026-12-01 — the six open questions resolved (see §13); MSTest `Assert.Scope` interplay and analyzer cooperation verified against MSTest source and recorded (§8).
 - **Scope:** three new packages extending the Assertions.Web family to the native assertion APIs of xUnit, NUnit and MSTest.
 
 ---
@@ -51,7 +52,7 @@ These principles are the review's conclusions and drive every decision below.
 
 ### D1 — Ship three new packages
 
-`Assertions.Web.Xunit`, `Assertions.Web.NUnit`, `Assertions.Web.MSTest`, following the Shouldly.Web packaging template: each packs its own copy of the `Assertions.Web` contract (`PrivateAssets="all"` + `CopyProjectReferencesToPackage`), references `HttpMessageFormatter` as a real dependency, includes `Assertions.Web.Shared` as source, carries a `Readme.md`, and gets an `eng/ReleasePackages.props` entry plus appveyor artifact/deploy entries.
+`Assertions.Web.Xunit`, `Assertions.Web.NUnit`, `Assertions.Web.MSTest` (MSTest's official casing — resolution Q1), following the Shouldly.Web packaging template: each packs its own copy of the `Assertions.Web` contract (`PrivateAssets="all"` + `CopyProjectReferencesToPackage`), references `HttpMessageFormatter` as a real dependency, includes `Assertions.Web.Shared` as source, carries a `Readme.md`, and gets an `eng/ReleasePackages.props` entry plus appveyor artifact/deploy entries.
 
 *Rationale:* this is the established per-flavour pattern; the shared contract is additive-only and version-bumped, and each package versions independently.
 
@@ -80,7 +81,7 @@ The full adaptation table:
 |---|---|---|---|---|---|
 | status 200 | `Should().Be200Ok()` | `ShouldBe200Ok()` | `Is200Ok()` | `Assert.That.Is200Ok(response)` | `Is.Http200Ok` |
 | header pattern | `Should().HaveHeader(x).And.Match(p)` | `ShouldHaveHeaderMatching(x, p)` | `HasHeaderMatching(x, p)` | `Assert.That.HasHeaderMatching(response, x, p)` | `Is.HttpHeader(x).Matching(p)` |
-| whole-body equivalence | `Should().BeAs(expected)` | `ShouldBeAs(expected)` | `IsEquivalentTo(expected)` | `Assert.That.IsEquivalentTo(response, expected)` | `Is.HttpBodyEquivalentTo(expected)` |
+| whole-body equivalence | `Should().BeAs(expected)` | `ShouldBeAs(expected)` | `IsEquivalentTo(expected)` | `Assert.That.IsEquivalentTo(expected, response)` | `Is.HttpBodyEquivalentTo(expected)` |
 | escape hatch | `Should().Satisfy<T>(cb)` | `ShouldSatisfy<T>(cb)` | `Satisfies<T>(cb)` | `Assert.That.Satisfies<T>(response, cb)` | `Is.HttpBodySatisfying<T>(cb)` |
 
 **Rejected names, with reasons:**
@@ -91,6 +92,8 @@ The full adaptation table:
 - `Satisfy` in the declarative grammars — the base form is grammatical only after the modal "should". "response satisfy …" repeats the orphan-imperative mistake.
 
 **Known cost of `Is`/`Satisfies`:** they read like bool queries, and `HttpResponseMessage` already has a bool sibling (`IsSuccessStatusCode`). A developer might write `Assert.True(response.Is200Ok)` and silently lose the dump. Mitigations: `void` return is visible at the call site; the condition-list and async overloads make the assertion nature obvious; the package docs carry an explicit "throws; do not use inside `Assert.True`" note.
+
+**MSTest argument order:** where a natural expected/actual pair exists, MSTest follows its own expected-first convention (`Assert.AreEqual(expected, actual)`): `Assert.That.IsEquivalentTo(expected, response)`. Single-subject assertions keep the response as their only natural argument. Rationale: MSTest muscle memory, and future-proofing against argument-order analyzer rules learning custom extensions (see §8.2).
 
 **Documentation decision:** the prose concept keeps the name "`Satisfy`" (as in the README's "Choosing between `BeAs<T>()` and `Satisfy<T>()`"); only the member name is inflected. The flavour matrix documents both.
 
@@ -115,7 +118,7 @@ public static class HttpConstraints
 
 - Classic fallbacks (`new Http200OkConstraint()` and a `this ConstraintExpression` extension) ship alongside for pre-C#-14 consumers.
 - No extension *properties* for assertions anywhere: a property that throws is a hostile property; a bool property checked with `Assert.True` loses the dump.
-- No static extension members on `Assert` (xUnit/MSTest) as a primary surface: consumers require a C# 14 compiler NuGet cannot express, F#/VB see nothing, and analyzers do not recognize them. (`Assert.Be200Ok(response)` remains a possible *secondary* opt-in surface later.)
+- No static extension members on `Assert` (xUnit/MSTest) as a primary surface: consumers require a C# 14 compiler NuGet cannot express, F#/VB see nothing, and analyzers do not recognize them. (`Assert.Be200Ok(response)` is a *planned* secondary opt-in surface, added once C# 14 is widely adopted — resolution Q2. Until then the primary surface stays broadly compatible, classic extensions only, and the consumer compiler floor never rises; the goal is to ship to as many consumers as possible.)
 
 *Assessment:* extension members are a marginal implementation win (receiver grouping for the large status-code surface) and a real but conditional API win. For NUnit they eliminate the historical `Is`-subclass dance; everywhere else they are a compatibility liability.
 
@@ -138,7 +141,7 @@ Public assertions are synchronous in all three frameworks' culture. The `Func<TM
 | Package | Dependency floor | TFMs |
 |---|---|---|
 | `Assertions.Web.Xunit` | reference `xunit.v3.assert` (works transitively in v2 projects; v2 has no failure-cause concept to degrade) | `netstandard2.0` |
-| `Assertions.Web.NUnit` | NUnit 4; a `.v5` variant later, link-compiled with a `NUNIT5` symbol (the `FAV8`/`AAV` machinery reused) | NUnit 4 asset if available; the v5 variant must multi-target `net462;net8.0;net10.0` — NUnit 5 dropped `netstandard2.0` |
+| `Assertions.Web.NUnit` | NUnit 4.x initially: NUnit 5 (GA 2026-09-27) is not yet widely adopted. At implementation time, if 5.x is the mainstream, target 5.x **only** and skip 4.x — supporting both has no point (resolution Q4). The link-compilation machinery (`NUNIT5` symbol, `FAV8`/`AAV` pattern) is reserved for whichever major is chosen. | NUnit 4: `netstandard2.0` asset if available; the NUnit 5 build must multi-target `net462;net8.0;net10.0` — NUnit 5 dropped `netstandard2.0` |
 | `Assertions.Web.MSTest` | `MSTest.TestFramework` ≥ 4.0 (v3 is not binary compatible) | `netstandard2.0` (TestFramework 4.x still ships it) |
 
 *Consequence:* the repo-wide "netstandard2.0 for every src project" convention breaks for the NUnit v5 variant only; that exception must be an explicit, documented convention change.
@@ -153,7 +156,21 @@ The `givenModelStructure` inference-aid parameter (values ignored, kept for anon
 
 ### D11 — Multi-condition `Satisfies`
 
-The condition-list overload (`Action<T>[]`, reporting every failure) mirrors Shouldly.Web and exists for xUnit and MSTest, which have no built-in soft assertions. NUnit does not get it — `Assert.Multiple` at the call site is the idiomatic aggregation there.
+The condition-list overload (`Action<T>[]`, reporting every failure) mirrors Shouldly.Web and exists for xUnit and MSTest, which have no built-in soft assertions. NUnit does not get it — `Assert.Multiple` at the call site is the idiomatic aggregation there. For MSTest, the condition list is the library's soft-assertion story: it must not be combined with `Assert.Scope()` (see §8.1).
+
+### D12 — Documentation: humans first, AI-usable from package artifacts alone (resolution Q6)
+
+Each package README must let a human *and* an AI agent write correct tests without reading repository code:
+
+- exact package ID and install command; the `using` directives;
+- the full stem table for that flavour (the D3 matrix, filtered to the flavour);
+- a complete, copy-pasteable fixture with Arrange/Act/Assert;
+- a real `dotnet test` failure output showing the conversation dump;
+- the composition rules of the surface: flat `void` calls (xUnit), constraint chaining (NUnit), `Assert.That.` calls (MSTest);
+- the `Satisfies` escape-hatch semantics and the deserialization/dump guarantees;
+- `AssertionsWebConfig` configuration and the "throw `AssertFailedException`, do not use inside `Assert.True`" notes.
+
+The root README's "Prompt for AI agents and rapid test authoring" section gains one rule block per native flavour, following its existing pattern (package choice, exact signatures from the installed XML docs, no manual deserialization, no mixing flavours, evidence-based verification with `dotnet test`).
 
 ---
 
@@ -189,7 +206,7 @@ So an NUnit constraint chain re-reads content exactly like the fluent chain does
 |---|---|
 | **A. Pure constraints** — everything through `Is.…` | Viable for the declarative surface (and re-readable content removes the earlier blocker); rejected for `Satisfies` only, because a constraint wrapping an imperative lambda must catch/rethrow the user's inner `AssertionException`s inside `ApplyTo`, duplicating `Assert.Multiple`. |
 | **B. Hybrid** — constraints + flat `Satisfies` extension | **Accepted.** |
-| Versioning | NUnit 4/5 binary split mirrors the FA 6/7-vs-8 precedent; reuse the link-compilation machinery with a `NUNIT5` symbol. |
+| Versioning | Start on NUnit 4.x; if 5.x is mainstream at implementation time, target 5.x only (Q4). The `NUNIT5` link-compilation machinery is reserved either way. |
 
 ### 5.3 MSTest
 
@@ -268,7 +285,7 @@ using Assertions.Web.MSTest;
 
 Assert.That.Is200Ok(response);
 Assert.That.HasHeaderMatching(response, "X-Correlation-ID", "*-*");
-Assert.That.IsEquivalentTo(response, new { Author = "John", Content = "Hey, you..." });
+Assert.That.IsEquivalentTo(new { Author = "John", Content = "Hey, you..." }, response);
 Assert.That.Satisfies<IEnumerable<Comment>>(response, comments =>
 {
     Assert.AreEqual(2, comments.Count());
@@ -294,7 +311,37 @@ Assert.That.Satisfies<IEnumerable<Comment>>(response, comments =>
 
 ---
 
-## 8. Sharing deserialization, context capture and enrichment
+## 8. MSTest: Assert.Scope interplay and analyzer cooperation (resolutions Q3, Q5)
+
+### 8.1 Assert.Scope: verified behavior and the resulting rule
+
+Verified against the MSTest source (`src/MSTest/TestFramework/Assertions/AssertScope.cs`, `Assert.Scope.cs`, current at the time of writing):
+
+- `Assert.Scope()` returns `IDisposable`; the collecting type is `internal sealed AssertScope` with an `AsyncLocal<AssertScope?> CurrentScope`.
+- A failure becomes soft only when the built-in assertion helpers route it into `AssertScope.Current.AddError(AssertFailedException)`. There is **no public hook** for third-party code to report a failure into the active scope.
+- `Assert.Fail` and `Assert.Inconclusive` are documented to always throw, even inside a scope.
+
+Consequences for `Assert.That.*` assertions:
+
+1. A custom assertion that throws `AssertFailedException` is **hard even inside an `Assert.Scope()`**: it propagates immediately, aborting the scope. This matches `Assert.Fail` semantics and is acceptable, but it is an asymmetry against built-in asserts and must be stated on the package README.
+2. The multi-condition `Satisfies<T>(conditions)` aggregation must **not** use `Assert.Scope()` internally — nested scopes throw `InvalidOperationException`, and the collection is invisible to third-party code anyway. Its catch-per-condition implementation is scope-independent; but inside a user scope the inner built-in asserts stop throwing, so the condition list degenerates: failures are collected by the scope *without the HTTP dump*, and the library aggregates nothing. **Rule: use either the `Satisfies` condition list or `Assert.Scope()`, never both.** The condition list — which reports every failure *with* the conversation dump — is the library's soft-assertion story for HTTP.
+3. Revisit when `Assert.Scope` leaves experimental status or exposes a public failure-reporting hook; if a hook appears, route the library's failures through it so `Assert.That.*` becomes soft inside scopes and keeps the dump.
+
+### 8.2 Analyzer cooperation (MSTEST0001–MSTEST0093)
+
+Verified against the MSTest.Analyzers source (`AvoidAssertsInCatchBlocksAnalyzer.cs`, `Helpers/DiagnosticIds.cs`, current at the time of writing):
+
+- There is **no "test method must contain an assertion" rule** — nothing to satisfy there.
+- **MSTEST0058** (assertions in catch blocks) has two paths. The invocation path matches only methods whose *containing type* is `Assert`/`StringAssert`/`CollectionAssert` — a third-party extension invoked as `Assert.That.Is200Ok(...)` has this library's static class as containing type, so it is **not recognized today**. The throw path flags any `throw new AssertFailedException(...)` (via `DerivesFrom`), including inside our library code — **so always throwing `AssertFailedException` from the package does help the analyzers.**
+- Design choices that help analyzers today and keep a clean upgrade path for tomorrow:
+  - Hang every custom assertion off the `Assert.That` singleton — a single, trivially recognizable pattern (a future analyzer needs only "extension method whose receiver is the `Assert` instance") — instead of scattering extensions over arbitrary receivers.
+  - Follow MSTest's **expected-first** convention where a natural expected/actual pair exists (`Assert.That.IsEquivalentTo(expected, response)`); single-subject assertions keep the response as their only natural argument. This matches `Assert.AreEqual(expected, actual)` muscle memory and future-proofs against argument-order rules (MSTEST0017) ever learning custom extensions.
+  - **MSTEST0064** (prefer async assertions) targets built-in `Assert.Throws` today and does not match custom extensions. Monitor its evolution: if it starts flagging sync custom assertions in async tests, either add Task-returning overloads or document the suppression — recorded as a follow-up.
+- Follow-up (not part of this change): contribute an analyzer enhancement upstream so invocation-path rules recognize `Assert.That.…` extensions; the design above is what makes that enhancement one simple receiver-type check.
+
+---
+
+## 9. Sharing deserialization, context capture and enrichment
 
 Reuse unmodified:
 
@@ -305,7 +352,7 @@ Reuse unmodified:
 
 ---
 
-## 9. C# 14 extension members — verdict
+## 10. C# 14 extension members — verdict
 
 GA Nov 2025 (.NET 10): `extension(T receiver)` blocks; instance/static extension methods, properties, indexers, operators; identical IL to `this`-parameter methods; lower binding priority than real members; **consumers need a C# 14 compiler** (older compilers see nothing — a bare `CS1061`).
 
@@ -315,10 +362,10 @@ GA Nov 2025 (.NET 10): `extension(T receiver)` blocks; instance/static extension
 
 ---
 
-## 10. Compatibility implications for the existing target frameworks
+## 11. Compatibility implications for the existing target frameworks
 
 1. **`netstandard2.0` survives for xUnit and MSTest**, breaks for NUnit 5 (see D8).
-2. **Major-version splits:** NUnit 4/5 and MSTest 3/4 are binary-incompatible boundaries; floors/splits per D8. MSTest 3 users are excluded; NUnit gets the FA-style two-package treatment when needed.
+2. **Major-version splits:** NUnit 4/5 and MSTest 3/4 are binary-incompatible boundaries; floors per D8. MSTest 3 users are excluded; for NUnit, one major is chosen at implementation time by adoption (Q4) — no dual-package commitment.
 3. **xUnit v2/v3 from one package:** a v3-referencing package works transitively in v2 projects; v2 has no failure-cause concept to degrade. The repo's own tests (xunit 2.9.3) exercise whichever side is chosen.
 4. **Compiler level:** the repo already builds `LangVersion=latest` on modern SDKs; C# 14 syntax compiles, but any shipped extension member silently requires C# 14 at *consumer* compile time — a commitment package metadata cannot declare.
 5. **Test matrix growth:** each integration needs its own test project under its own runner (specs cannot run under xUnit): `Sample.Api.*.Tests` × 2 TFMs, plus adapter/framework entries in `Directory.Packages.props` (central package management, same `VersionOverride` discipline).
@@ -327,7 +374,7 @@ GA Nov 2025 (.NET 10): `extension(T receiver)` blocks; instance/static extension
 
 ---
 
-## 11. Architectural trade-offs, summarized
+## 12. Architectural trade-offs, summarized
 
 | Decision | Recommendation | Trade-off accepted |
 |---|---|---|
@@ -337,20 +384,30 @@ GA Nov 2025 (.NET 10): `extension(T receiver)` blocks; instance/static extension
 | C# 14 extension members | NUnit hooks only | Consumer compiler floor on that surface; classic fallback shipped |
 | NUnit constraints everywhere? | No — `Satisfies` stays a method | Gives up some composition on the imperative half; avoids catch/rethrow inside `ApplyTo` |
 | Exceptions | Native type per framework, never custom | `Satisfies` must catch-and-rethrow native types; MSTest `Assert.Scope` and xUnit failure cause preserved |
-| Version floors | xUnit v3 ref; NUnit 4 (+`.v5` via link-compile); MSTest ≥ 4.0 | NUnit split mirrors FA precedent; MSTest 3 excluded |
+| Version floors | xUnit v3 ref; NUnit 4.x now, 5.x-only if mainstream at implementation time (Q4); MSTest ≥ 4.0 | One NUnit major chosen by adoption — no dual-package commitment; MSTest 3 excluded |
 | TFMs | netstandard2.0 for xUnit/MSTest; NUnit v5 multi-targets | One explicit exception to the repo-wide convention |
 | Legacy warts | Drop `givenModelStructure` | Asymmetric surface vs fluent packages, in exchange for a cleaner new API |
 | Whole-body equivalence | Delegate to each native engine | Per-framework semantic drift, consistent with existing "framework defaults affect the result" contract |
 
-**Overall:** if only one native integration ships first, it should be **NUnit** — the only framework whose native extension point is first-class, and whose integration ceiling (composition, `Assert.Multiple`, standard message layout) is materially higher than what extension methods can achieve for xUnit or MSTest. The cost — a 4/5 binary split — is one this repository has already demonstrated it can absorb.
+**Overall:** if only one native integration ships first, it should be **NUnit** — the only framework whose native extension point is first-class, and whose integration ceiling (composition, `Assert.Multiple`, standard message layout) is materially higher than what extension methods can achieve for xUnit or MSTest. The versioning question it raises (one NUnit major, chosen by adoption) is one this repository already handles elsewhere (FluentAssertions 6/7 vs 8).
 
 ---
 
-## 12. Open questions
+## 13. Open questions — resolutions (2026-12-01)
 
-1. Package ID casing: `Assertions.Web.MSTest` vs `Assertions.Web.Mstest` (NuGet is case-insensitive; MSTest's official casing is "MSTest").
-2. Should `Assert.Be200Ok(response)` ship later as a secondary C# 14 opt-in surface, or never?
-3. Do MSTest analyzers recognize `Assert.That.…` extension methods as assertions (e.g. "test has no assertions", "assertion in catch block")? If not, document the analyzer blind spot.
-4. NUnit first target: 4.x first, or 5.x first with the 4.x package following? (Decision pending ecosystem adoption of NUnit 5 as of Dec 2026.)
-5. Does the multi-condition `Satisfies` overload need to cooperate with MSTest's experimental `Assert.Scope()` (double aggregation)?
-6. Documentation matrix: extend the README "Package reference", "End-to-end example" and `docs/Assertions.Web/Readme.md` "Choosing between `BeAs` and `Satisfy`" with the three native columns, plus the stem table from D3.
+| # | Question | Resolution |
+|---|---|---|
+| 1 | Package ID casing | `Assertions.Web.MSTest` — MSTest's official casing. |
+| 2 | `Assert.Be200Ok` C# 14 secondary surface | Ship it later, once C# 14 is widely adopted (a "couple of years"). Until then, keep the primary surface broadly compatible — classic extensions, no consumer compiler floor — and ship to as many consumers as possible. |
+| 3 | Analyzer recognition of `Assert.That.…` | Answered, see §8.2: no "must contain an assertion" rule exists; MSTEST0058's throw path already covers this library because it throws `AssertFailedException`; the design helps analyzers by keeping everything on the `Assert.That` singleton and using expected-first argument order for comparisons; an upstream analyzer enhancement is a follow-up. |
+| 4 | NUnit 4-first vs 5-first | Start with NUnit 4.x; NUnit 5 (GA 2026-09-27) is not yet widely adopted. Re-check adoption at implementation time: if 5.x is mainstream by then, target 5.x only and skip 4.x — supporting both has no point. |
+| 5 | `Assert.Scope()` interplay | Answered, see §8.1: custom assertions are hard inside scopes (no public hook); the `Satisfies` condition list is the soft-assertion story; never combine the two; revisit when the API leaves experimental. |
+| 6 | Documentation for humans and AI | New decision D12: humans first, and AI agents must be able to author tests from package artifacts alone — per-package READMEs with the full vocabulary, copy-pasteable fixtures, failure output and flavour-specific AI-prompt blocks; the root README's "Prompt for AI agents and rapid test authoring" gains a block per native flavour. |
+
+Remaining follow-ups (tracked, not blocking):
+
+- NUnit adoption check at implementation time (Q4).
+- `Assert.Scope` public-hook revisit when it leaves experimental (Q5).
+- MSTEST0064 evolution: async custom assertions if the rule generalizes (Q3).
+- Upstream MSTest analyzer enhancement for `Assert.That.…` recognition (Q3).
+- Extend the root README / `docs/Assertions.Web/Readme.md` with the native flavour columns and the AI-prompt blocks (Q6 / D12).
