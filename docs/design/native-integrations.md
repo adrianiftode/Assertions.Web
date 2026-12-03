@@ -142,7 +142,7 @@ Public assertions are synchronous in all three frameworks' culture. The `Func<TM
 |---|---|---|
 | `Assertions.Web.Xunit` | **no xunit dependency at all**: a self-declared `IAssertionException` marker interface makes xUnit v3 classify failures as assertions (the interface is name-matched, in any namespace), and v2 treats any thrown exception as a failure. Referencing `xunit.assert` (v2) or `xunit.v3.assert` would break the other generation: both export `Xunit.Assert`, so a test project on the other version gets an ambiguous `Assert`. | `netstandard2.0` |
 | `Assertions.Web.NUnit` | NUnit 4.x initially: NUnit 5 (GA 2026-09-27) is not yet widely adopted. At implementation time, if 5.x is the mainstream, target 5.x **only** and skip 4.x — supporting both has no point (resolution Q4). The link-compilation machinery (`NUNIT5` symbol, `FAV8`/`AAV` pattern) is reserved for whichever major is chosen. | NUnit 4: `netstandard2.0` asset if available; the NUnit 5 build must multi-target `net462;net8.0;net10.0` — NUnit 5 dropped `netstandard2.0` |
-| `Assertions.Web.MSTest` | `MSTest.TestFramework` ≥ 4.0 (v3 is not binary compatible) | `netstandard2.0` (TestFramework 4.x still ships it) |
+| `Assertions.Web.MSTest` | `MSTest.TestFramework` ≥ **4.3.0** (v3 is not binary compatible; the 4.0.x line is deprecated legacy, and `Assert.AreEquivalent` — needed by `IsEquivalentTo` — shipped in 4.3) | `netstandard2.0` (TestFramework 4.x still ships it) |
 
 *Consequence:* the repo-wide "netstandard2.0 for every src project" convention breaks for the NUnit v5 variant only; that exception must be an explicit, documented convention change.
 
@@ -412,7 +412,7 @@ Decisions:
 - **xUnit is the most popular flavour and ships first.** It is ~1.5× NUnit and ~2.2× MSTest.TestFramework in cumulative downloads, and it is the cheapest, most stable integration in this design: no constraint base-class version risk (NUnit 4 vs 5), no experimental APIs (MSTest `Assert.Scope`), and — after D8's zero-dependency exception — no test-framework package dependency at all.
 - The installed base is still predominantly xunit 2.x (latest stable 2.9.3; v3 at ~78M downloads). This validates the single-package v2/v3 design: the v2 smoke project in the coding plan proves it.
 - Sequencing: **xUnit → NUnit → MSTest.** NUnit second (its 4-vs-5 adoption question matures meanwhile; it is the largest integration). MSTest third (final design, but benefits from MSTest 4.x stabilization).
-- The implementable coding plan for the xUnit package lives in a separate document: [`native-integrations-xunit-plan.md`](native-integrations-xunit-plan.md). The equivalent plan for the second flavour is [`native-integrations-nunit-plan.md`](native-integrations-nunit-plan.md); it assumes the shared failure-boundary promotion from the xUnit plan's Phase 1 is already done.
+- The implementable coding plan for the xUnit package lives in a separate document: [`native-integrations-xunit-plan.md`](native-integrations-xunit-plan.md). The equivalent plan for the second flavour is [`native-integrations-nunit-plan.md`](native-integrations-nunit-plan.md); it assumes the shared failure-boundary promotion from the xUnit plan's Phase 1 is already done. The third-flavour plan is [`native-integrations-mstest-plan.md`](native-integrations-mstest-plan.md), under the same assumption.
 
 ---
 
