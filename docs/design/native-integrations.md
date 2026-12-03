@@ -412,7 +412,7 @@ Decisions:
 - **xUnit is the most popular flavour and ships first.** It is ~1.5× NUnit and ~2.2× MSTest.TestFramework in cumulative downloads, and it is the cheapest, most stable integration in this design: no constraint base-class version risk (NUnit 4 vs 5), no experimental APIs (MSTest `Assert.Scope`), and — after D8's zero-dependency exception — no test-framework package dependency at all.
 - The installed base is still predominantly xunit 2.x (latest stable 2.9.3; v3 at ~78M downloads). This validates the single-package v2/v3 design: the v2 smoke project in the coding plan proves it.
 - Sequencing: **xUnit → NUnit → MSTest.** NUnit second (its 4-vs-5 adoption question matures meanwhile; it is the largest integration). MSTest third (final design, but benefits from MSTest 4.x stabilization).
-- The implementable coding plan for the xUnit package lives in a separate document: [`native-integrations-xunit-plan.md`](native-integrations-xunit-plan.md).
+- The implementable coding plan for the xUnit package lives in a separate document: [`native-integrations-xunit-plan.md`](native-integrations-xunit-plan.md). The equivalent plan for the second flavour is [`native-integrations-nunit-plan.md`](native-integrations-nunit-plan.md); it assumes the shared failure-boundary promotion from the xUnit plan's Phase 1 is already done.
 
 ---
 
