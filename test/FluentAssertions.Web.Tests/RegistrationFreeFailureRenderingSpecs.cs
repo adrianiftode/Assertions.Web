@@ -249,6 +249,86 @@ public class RegistrationFreeFailureRenderingSpecs
     }
 
     [Fact]
+    public void Concurrent_failing_assertions_do_not_mutate_the_formatter_collection_while_it_is_enumerated()
+    {
+        // Arrange
+        var errors = new ConcurrentBag<Exception>();
+        var stop = 0;
+        var start = new ManualResetEventSlim(false);
+        var threadCount = Math.Max(2, Environment.ProcessorCount);
+
+        // Readers format ordinary assertion failures, which enumerates Formatter.Formatters. Before this
+        // change the HTTP assertion group registered its formatters from a static constructor, so that
+        // enumeration could observe a mutated collection and throw InvalidOperationException (#209).
+        var readers = Enumerable.Range(0, threadCount).Select(_ => new Thread(() =>
+        {
+            start.Wait();
+
+            while (Volatile.Read(ref stop) == 0)
+            {
+                try
+                {
+                    Action read = () => new[] { 1, 2 }.Should().Contain(3);
+                    read.Should().Throw<XunitException>();
+                }
+                catch (Exception exception)
+                {
+                    errors.Add(exception);
+                    return;
+                }
+            }
+        })).ToArray();
+
+        var writers = Enumerable.Range(0, threadCount).Select(_ => new Thread(() =>
+        {
+            start.Wait();
+
+            try
+            {
+                for (var i = 0; i < 100 && Volatile.Read(ref stop) == 0; i++)
+                {
+                    using var response = new HttpResponseMessage(HttpStatusCode.OK);
+                    Action act = () => response.Should().Be100Continue();
+                    act.Should().Throw<XunitException>();
+                }
+            }
+            catch (Exception exception)
+            {
+                errors.Add(exception);
+            }
+        })).ToArray();
+
+        // Act
+        foreach (var thread in readers)
+        {
+            thread.Start();
+        }
+
+        foreach (var thread in writers)
+        {
+            thread.Start();
+        }
+
+        start.Set();
+
+        foreach (var thread in writers)
+        {
+            thread.Join();
+        }
+
+        Volatile.Write(ref stop, 1);
+
+        foreach (var thread in readers)
+        {
+            thread.Join();
+        }
+
+        // Assert
+        errors.Should().BeEmpty();
+        Formatter.Formatters.Should().NotContain(formatter => formatter is HttpResponseMessageFormatter);
+    }
+
+    [Fact]
     public void The_assertions_failures_text_renders_the_same_bullets_as_the_removed_formatter()
     {
         // Arrange
