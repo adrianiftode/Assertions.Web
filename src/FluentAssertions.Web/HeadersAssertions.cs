@@ -119,7 +119,7 @@ public class HeadersAssertions : HttpResponseMessageAssertions
                                "the HTTP header {0} having a value matching {1}, but there was no match{reason}. {2}",
                          Header,
                          expectedWildcardValue,
-                         Subject);
+                         new HttpResponseDump(Subject!));
 
         return new AndConstraint<HeadersAssertions>(this);
     }
@@ -158,7 +158,7 @@ public class HeadersAssertions : HttpResponseMessageAssertions
                               "the HTTP header {0} with no header values, but found the header and it has values {1} in the actual response{reason}. {2}",
                         Header,
                         headerValues,
-                        Subject);
+                        new HttpResponseDump(Subject!));
 
         return new AndConstraint<HeadersAssertions>(this);
     }
@@ -191,7 +191,7 @@ public class HeadersAssertions : HttpResponseMessageAssertions
                       "the HTTP header {0} with any header values, but found the header and it has no values in the actual response{reason}. {2}",
                 Header,
                 headerValues,
-                Subject);
+                new HttpResponseDump(Subject!));
 
         return new AndConstraint<HeadersAssertions>(this);
     }
@@ -253,7 +253,7 @@ public class HeadersAssertions : HttpResponseMessageAssertions
                               "the HTTP header {0} having values {1}, but the found values have differences{reason}. {2}",
                         Header,
                         expectedValues,
-                        Subject);
+                        new HttpResponseDump(Subject!));
 
         return new AndConstraint<HeadersAssertions>(this);
     }
@@ -295,7 +295,7 @@ public class HeadersAssertions : HttpResponseMessageAssertions
             .ForCondition(Subject.GetHeaderValues(Header).Count() == 1)
             .FailWith($$"""
                               Expected {context:response} to contain the {0} HTTP header and the value to be equivalent to "{{expectedValue}}", but found the header and has more or no values{reason}.{1}
-                              """, Header, Subject);
+                              """, Header, new HttpResponseDump(Subject!));
 
         var value = Subject.GetFirstHeaderValue(Header);
 
@@ -317,7 +317,7 @@ public class HeadersAssertions : HttpResponseMessageAssertions
                     .ForCondition(failures.Length == 0)
                     .FailWith($$"""
                               Expected {context:response} to contain the {0} HTTP header and the {{ failures.FirstOrDefault()?.ReplaceFirstWithLowercase().TrimDot() }}{reason}.{1}
-                              """, Header, Subject);
+                              """, Header, new HttpResponseDump(Subject!));
 
         return new AndConstraint<HeadersAssertions>(this);
     }
@@ -367,7 +367,7 @@ public partial class HttpResponseMessageAssertions
             .FailWith("Expected {context:response} to contain " +
                       "the HTTP header {0}, but no such header was found in the actual response{reason}.{1}",
                 expectedHeader,
-                Subject);
+                new HttpResponseDump(Subject!));
 #if FAV8
         return new AndConstraint<HeadersAssertions>(new HeadersAssertions(Subject, expectedHeader, CurrentAssertionChain));
 #else
@@ -409,7 +409,7 @@ public partial class HttpResponseMessageAssertions
             .FailWith("Expected {context:response} to not contain " +
                       "the HTTP header {0}, but the header was found in the actual response{reason}.{1}",
                 expectedHeader,
-                Subject);
+                new HttpResponseDump(Subject!));
 
         return new AndConstraint<HttpResponseMessageAssertions>(this);
     }
@@ -441,7 +441,7 @@ public partial class HttpResponseMessageAssertions
             .ForCondition(!IsHeaderPresent("Location"))
             .FailWith("Expected {context:response} to not contain " +
                       "the Location HTTP header, but the header was found in the actual response{reason}.{0}",
-                Subject);
+                new HttpResponseDump(Subject!));
 
         return new AndConstraint<HttpResponseMessageAssertions>(this);
     }

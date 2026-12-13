@@ -240,7 +240,7 @@ Every assertions class overrides `protected override string Identifier` — `"Ht
 (`GetHeaders`, `GetHeaderValues`, `GetFirstHeaderValue`, `GetStringContent`, `GetJsonDocument`),
 `JsonExtensions` (`GetPropertiesByName`, `GetChildrenNames`, `GetStringValuesOf`, `GetParentKey`),
 `TaskExtensions.ExecuteInDefaultSynchronizationContext`, `StringExtensions`, `ObjectExtensions.ToJson`,
-`Guard`, `AssertionsFailures`. **[Established]**
+`Guard`, `HttpResponseDump`, `AssertionsFailuresText`. **[Established]**
 
 Async is always bridged, never exposed — public assertions are synchronous:
 
@@ -274,17 +274,20 @@ Style rules, all **[Established]**:
 * Negated form mirrors the positive by inserting `not`:
  `to contain the HTTP header {0}, but no such header was found in the actual response` ↔
  `to not contain the HTTP header {0}, but the header was found in the actual response`.
-***Always pass `Subject` as the last `FailWith` argument.** The registered `HttpResponseMessageFormatter`
- expands it into the full formatted request+response dump. This is the library's whole reason to exist —
- omitting it produces a message indistinguishable from plain FluentAssertions.
-* Nested/aggregated failures are wrapped in `new AssertionsFailures(failures)` and rendered by
- `AssertionsFailuresFormatter` as an indented ` - message` bullet list.
+***Always pass the response as the last `FailWith` argument as `new HttpResponseDump(Subject!)`.**
+ `HttpResponseDump` renders the full formatted request+response dump the first time `ToString()` is
+ called and caches the result. This is the library's whole reason to exist — omitting it produces a
+ message indistinguishable from plain FluentAssertions.
+* Nested/aggregated failures are wrapped in `new AssertionsFailuresText(failures)`, which renders an
+ indented ` - message` bullet list (cached after the first `ToString()`).
+* Never register formatters in the assertion framework's collection. The dump and the bullet list are
+ plain wrappers passed inline as `FailWith` arguments, so assertion execution does not mutate any
+ global or scoped formatter state (issue #209). Do not add `Formatter.AddFormatter(...)` /
+ `FormattingOptions.AddFormatter(...)` calls back to `src/`.
 * Long messages are built by string concatenation across lines (`"Expected {context:response} to contain " +
  "the HTTP header {0}…"`), not interpolation — `{0}`-style indices must survive to FA.
 * When a message must embed a value FA would otherwise quote oddly, raw interpolated string literals (`$$"""…"""`)
  are used with `{{expectedValue}}` doubled braces (see `HeadersAssertions.BeValue`). **[Likely]**
-* Both formatters are registered once, in the `static HttpResponseMessageAssertions()` constructor:
- `Formatter.AddFormatter(new HttpResponseMessageFormatter()); Formatter.AddFormatter(new AssertionsFailuresFormatter());`
 
 ---
 
@@ -295,10 +298,10 @@ Style rules, all **[Established]**:
 | Version | `Directory.Packages.props` pins `FluentAssertions` to `[6.5.1,8.0.0)` — deliberately excluding the commercial 8.x. The v8 flavour opts in with `VersionOverride="8.0.0"`. **Do not widen the central range.****[Established]** |
 | Base class | `ReferenceTypeAssertions<HttpResponseMessage, HttpResponseMessageAssertions>` |
 | Assertion entry | `Execute.Assertion` (FA 6/7) / `CurrentAssertionChain` (FA 8 / AwesomeAssertions) |
-| Collecting sub-failures | `using var scope = new AssertionScope(); …; failures = scope.Discard();` then feed the result into a `ForCondition(failures.Length == 0)` + `AssertionsFailures` **[Established]** |
+| Collecting sub-failures | `using var scope = new AssertionScope(); …; failures = scope.Discard();` then feed the result into a `ForCondition(failures.Length == 0)` + `AssertionsFailuresText` **[Established]** |
 | Wildcard matching | delegate to FA's own `value.Should().Match(pattern)` **inside a discarded `AssertionScope`**, used as a boolean predicate. Never hand-roll a matcher. |
 | Equivalency | `subjectModel.Should().BeEquivalentTo(expectedModel, options)`; the options delegate type differs per flavour: `Func<EquivalencyOptions<TModel>,…>` on `FAV8`, `Func<EquivalencyAssertionOptions<TModel>,…>` otherwise |
-| Formatting | `IValueFormatter` implementations; the HTTP one is a thin adapter over the framework-agnostic `HttpMessageFormatter` package |
+| Formatting | `IValueFormatter` implementations; the HTTP one (`HttpResponseMessageFormatter`) is a thin adapter over the framework-agnostic `HttpMessageFormatter` package. The assertion libraries do **not** auto-register it (or the former failures formatter) — they render `HttpResponseDump`/`AssertionsFailuresText` inline. Consumers may register `HttpResponseMessageFormatter` themselves. |
 
 ---
 

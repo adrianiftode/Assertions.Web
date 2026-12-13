@@ -39,7 +39,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(Subject!.StatusCode.IsInformational())
             .FailWith("Expected {context:response} to have an HTTP status code representing an informational error, but it was {0}{reason}.{1}",
-                Subject!.StatusCode, Subject);
+                Subject!.StatusCode, new HttpResponseDump(Subject!));
 
         return new AndConstraint<HttpResponseMessageAssertions>(this);
     }
@@ -78,7 +78,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(Subject!.StatusCode.IsSuccessful())
             .FailWith("Expected {context:response} to have a successful HTTP status code, but it was {0}{reason}.{1}",
-                Subject!.StatusCode, Subject);
+                Subject!.StatusCode, new HttpResponseDump(Subject!));
 
         return new AndConstraint<HttpResponseMessageAssertions>(this);
     }
@@ -118,7 +118,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(Subject!.StatusCode.IsRedirection())
             .FailWith("Expected {context:response} to have an HTTP status code representing a redirection, but it was {0}{reason}.{1}",
-                Subject!.StatusCode, Subject);
+                Subject!.StatusCode, new HttpResponseDump(Subject!));
 
 #if FAV8
         return new AndConstraint<LocationAssertions>(new LocationAssertions(Subject, CurrentAssertionChain));
@@ -161,7 +161,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(Subject!.StatusCode.IsClientError())
             .FailWith("Expected {context:response} to have an HTTP status code representing a client error, but it was {0}{reason}.{1}",
-                Subject!.StatusCode, Subject);
+                Subject!.StatusCode, new HttpResponseDump(Subject!));
 
         return new AndConstraint<HttpResponseMessageAssertions>(this);
     }
@@ -200,7 +200,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(Subject!.StatusCode.IsServerError())
             .FailWith("Expected {context:response} to have an HTTP status code representing a server error, but it was {0}{reason}.{1}",
-                Subject!.StatusCode, Subject);
+                Subject!.StatusCode, new HttpResponseDump(Subject!));
 
         return new AndConstraint<HttpResponseMessageAssertions>(this);
     }
@@ -240,7 +240,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(expected == Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , expected, Subject!.StatusCode, Subject);
+                , expected, Subject!.StatusCode, new HttpResponseDump(Subject!));
         return new AndConstraint<HttpResponseMessageAssertions>(this);
     }
     #endregion
@@ -279,7 +279,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(unexpected != Subject!.StatusCode)
             .FailWith("Did not expect {context:response} to have status {0}{reason}.{1}",
-                Subject!.StatusCode, Subject);
+                Subject!.StatusCode, new HttpResponseDump(Subject!));
         return new AndConstraint<HttpResponseMessageAssertions>(this);
     }
     #endregion
@@ -315,7 +315,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(HttpStatusCode.Continue == Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , HttpStatusCode.Continue, Subject!.StatusCode, Subject);
+                , HttpStatusCode.Continue, Subject!.StatusCode, new HttpResponseDump(Subject!));
         return new AndConstraint<HttpResponseMessageAssertions>(this);
     }
 
@@ -349,7 +349,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(HttpStatusCode.SwitchingProtocols == Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , HttpStatusCode.SwitchingProtocols, Subject!.StatusCode, Subject);
+                , HttpStatusCode.SwitchingProtocols, Subject!.StatusCode, new HttpResponseDump(Subject!));
         return new AndConstraint<HttpResponseMessageAssertions>(this);
     }
 
@@ -383,7 +383,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(HttpStatusCode.OK == Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , HttpStatusCode.OK, Subject!.StatusCode, Subject);
+                , HttpStatusCode.OK, Subject!.StatusCode, new HttpResponseDump(Subject!));
         return new AndConstraint<HttpResponseMessageAssertions>(this);
     }
 
@@ -418,7 +418,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(HttpStatusCode.Created == Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , HttpStatusCode.Created, Subject!.StatusCode, Subject);
+                , HttpStatusCode.Created, Subject!.StatusCode, new HttpResponseDump(Subject!));
 #if FAV8
         return new AndConstraint<LocationAssertions>(new LocationAssertions(Subject, CurrentAssertionChain));
 #else
@@ -457,7 +457,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(HttpStatusCode.Accepted == Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , HttpStatusCode.Accepted, Subject!.StatusCode, Subject);
+                , HttpStatusCode.Accepted, Subject!.StatusCode, new HttpResponseDump(Subject!));
 #if FAV8
         return new AndConstraint<LocationAssertions>(new LocationAssertions(Subject, CurrentAssertionChain));
 #else
@@ -495,7 +495,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(HttpStatusCode.NonAuthoritativeInformation == Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , HttpStatusCode.NonAuthoritativeInformation, Subject!.StatusCode, Subject);
+                , HttpStatusCode.NonAuthoritativeInformation, Subject!.StatusCode, new HttpResponseDump(Subject!));
         return new AndConstraint<HttpResponseMessageAssertions>(this);
     }
 
@@ -530,7 +530,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(HttpStatusCode.NoContent == Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , HttpStatusCode.NoContent, Subject!.StatusCode, Subject);
+                , HttpStatusCode.NoContent, Subject!.StatusCode, new HttpResponseDump(Subject!));
 #if FAV8
         return new AndConstraint<LocationAssertions>(new LocationAssertions(Subject, CurrentAssertionChain));
 #else
@@ -568,7 +568,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(HttpStatusCode.ResetContent == Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , HttpStatusCode.ResetContent, Subject!.StatusCode, Subject);
+                , HttpStatusCode.ResetContent, Subject!.StatusCode, new HttpResponseDump(Subject!));
         return new AndConstraint<HttpResponseMessageAssertions>(this);
     }
 
@@ -602,7 +602,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(HttpStatusCode.PartialContent == Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , HttpStatusCode.PartialContent, Subject!.StatusCode, Subject);
+                , HttpStatusCode.PartialContent, Subject!.StatusCode, new HttpResponseDump(Subject!));
         return new AndConstraint<HttpResponseMessageAssertions>(this);
     }
 
@@ -637,7 +637,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(HttpStatusCode.MultipleChoices == Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , "HttpStatusCode.MultipleChoices {value: 300}", Subject!.StatusCode, Subject);
+                , "HttpStatusCode.MultipleChoices {value: 300}", Subject!.StatusCode, new HttpResponseDump(Subject!));
 #if FAV8
         return new AndConstraint<LocationAssertions>(new LocationAssertions(Subject, CurrentAssertionChain));
 #else
@@ -676,7 +676,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(HttpStatusCode.Ambiguous == Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , $"{nameof(HttpStatusCode)}.{nameof(HttpStatusCode.Ambiguous)}", Subject!.StatusCode, Subject);
+                , $"{nameof(HttpStatusCode)}.{nameof(HttpStatusCode.Ambiguous)}", Subject!.StatusCode, new HttpResponseDump(Subject!));
 #if FAV8
         return new AndConstraint<LocationAssertions>(new LocationAssertions(Subject, CurrentAssertionChain));
 #else
@@ -715,7 +715,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(HttpStatusCode.MovedPermanently == Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , "HttpStatusCode.MovedPermanently {value: 301}", Subject!.StatusCode, Subject);
+                , "HttpStatusCode.MovedPermanently {value: 301}", Subject!.StatusCode, new HttpResponseDump(Subject!));
 #if FAV8
         return new AndConstraint<LocationAssertions>(new LocationAssertions(Subject, CurrentAssertionChain));
 #else
@@ -754,7 +754,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(HttpStatusCode.Moved == Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , HttpStatusCode.Moved, Subject!.StatusCode, Subject);
+                , HttpStatusCode.Moved, Subject!.StatusCode, new HttpResponseDump(Subject!));
 #if FAV8
         return new AndConstraint<LocationAssertions>(new LocationAssertions(Subject, CurrentAssertionChain));
 #else
@@ -793,7 +793,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(HttpStatusCode.Found == Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , "HttpStatusCode.Found {value: 302}", Subject!.StatusCode, Subject);
+                , "HttpStatusCode.Found {value: 302}", Subject!.StatusCode, new HttpResponseDump(Subject!));
 #if FAV8
         return new AndConstraint<LocationAssertions>(new LocationAssertions(Subject, CurrentAssertionChain));
 #else
@@ -832,7 +832,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(HttpStatusCode.Redirect == Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , $"{nameof(HttpStatusCode)}.{nameof(HttpStatusCode.Redirect)}", Subject!.StatusCode, Subject);
+                , $"{nameof(HttpStatusCode)}.{nameof(HttpStatusCode.Redirect)}", Subject!.StatusCode, new HttpResponseDump(Subject!));
 #if FAV8
         return new AndConstraint<LocationAssertions>(new LocationAssertions(Subject, CurrentAssertionChain));
 #else
@@ -871,7 +871,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(HttpStatusCode.SeeOther == Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , "HttpStatusCode.SeeOther {value: 303}", Subject!.StatusCode, Subject);
+                , "HttpStatusCode.SeeOther {value: 303}", Subject!.StatusCode, new HttpResponseDump(Subject!));
 #if FAV8
         return new AndConstraint<LocationAssertions>(new LocationAssertions(Subject, CurrentAssertionChain));
 #else
@@ -910,7 +910,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(HttpStatusCode.RedirectMethod == Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , $"{nameof(HttpStatusCode)}.{nameof(HttpStatusCode.RedirectMethod)}", Subject!.StatusCode, Subject);
+                , $"{nameof(HttpStatusCode)}.{nameof(HttpStatusCode.RedirectMethod)}", Subject!.StatusCode, new HttpResponseDump(Subject!));
 #if FAV8
         return new AndConstraint<LocationAssertions>(new LocationAssertions(Subject, CurrentAssertionChain));
 #else
@@ -948,7 +948,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(HttpStatusCode.NotModified == Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , HttpStatusCode.NotModified, Subject!.StatusCode, Subject);
+                , HttpStatusCode.NotModified, Subject!.StatusCode, new HttpResponseDump(Subject!));
         return new AndConstraint<HttpResponseMessageAssertions>(this);
     }
 
@@ -983,7 +983,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(HttpStatusCode.UseProxy == Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , HttpStatusCode.UseProxy, Subject!.StatusCode, Subject);
+                , HttpStatusCode.UseProxy, Subject!.StatusCode, new HttpResponseDump(Subject!));
 #if FAV8
         return new AndConstraint<LocationAssertions>(new LocationAssertions(Subject, CurrentAssertionChain));
 #else
@@ -1021,7 +1021,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(HttpStatusCode.Unused == Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , HttpStatusCode.Unused, Subject!.StatusCode, Subject);
+                , HttpStatusCode.Unused, Subject!.StatusCode, new HttpResponseDump(Subject!));
         return new AndConstraint<HttpResponseMessageAssertions>(this);
     }
 
@@ -1056,7 +1056,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(HttpStatusCode.TemporaryRedirect == Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , $"{nameof(HttpStatusCode)}.{nameof(HttpStatusCode.TemporaryRedirect)}", Subject!.StatusCode, Subject);
+                , $"{nameof(HttpStatusCode)}.{nameof(HttpStatusCode.TemporaryRedirect)}", Subject!.StatusCode, new HttpResponseDump(Subject!));
 #if FAV8
         return new AndConstraint<LocationAssertions>(new LocationAssertions(Subject, CurrentAssertionChain));
 #else
@@ -1095,7 +1095,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(HttpStatusCode.RedirectKeepVerb == Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , "HttpStatusCode.RedirectKeepVerb {value: 307}", Subject!.StatusCode, Subject);
+                , "HttpStatusCode.RedirectKeepVerb {value: 307}", Subject!.StatusCode, new HttpResponseDump(Subject!));
 #if FAV8
         return new AndConstraint<LocationAssertions>(new LocationAssertions(Subject, CurrentAssertionChain));
 #else
@@ -1134,7 +1134,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(308 == (int)Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , "HttpStatusCode.PermanentRedirect {value: 308}", Subject!.StatusCode, Subject);
+                , "HttpStatusCode.PermanentRedirect {value: 308}", Subject!.StatusCode, new HttpResponseDump(Subject!));
 #if FAV8
         return new AndConstraint<LocationAssertions>(new LocationAssertions(Subject, CurrentAssertionChain));
 #else
@@ -1177,7 +1177,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(HttpStatusCode.BadRequest == Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , HttpStatusCode.BadRequest, Subject!.StatusCode, Subject);
+                , HttpStatusCode.BadRequest, Subject!.StatusCode, new HttpResponseDump(Subject!));
 #if FAV8
         return new AndConstraint<BadRequestAssertions>(new BadRequestAssertions(Subject, CurrentAssertionChain));
 #else
@@ -1215,7 +1215,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(HttpStatusCode.Unauthorized == Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , HttpStatusCode.Unauthorized, Subject!.StatusCode, Subject);
+                , HttpStatusCode.Unauthorized, Subject!.StatusCode, new HttpResponseDump(Subject!));
         return new AndConstraint<HttpResponseMessageAssertions>(this);
     }
 
@@ -1249,7 +1249,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(HttpStatusCode.PaymentRequired == Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , HttpStatusCode.PaymentRequired, Subject!.StatusCode, Subject);
+                , HttpStatusCode.PaymentRequired, Subject!.StatusCode, new HttpResponseDump(Subject!));
         return new AndConstraint<HttpResponseMessageAssertions>(this);
     }
 
@@ -1283,7 +1283,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(HttpStatusCode.Forbidden == Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , HttpStatusCode.Forbidden, Subject!.StatusCode, Subject);
+                , HttpStatusCode.Forbidden, Subject!.StatusCode, new HttpResponseDump(Subject!));
         return new AndConstraint<HttpResponseMessageAssertions>(this);
     }
 
@@ -1317,7 +1317,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(HttpStatusCode.NotFound == Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , HttpStatusCode.NotFound, Subject!.StatusCode, Subject);
+                , HttpStatusCode.NotFound, Subject!.StatusCode, new HttpResponseDump(Subject!));
         return new AndConstraint<HttpResponseMessageAssertions>(this);
     }
 
@@ -1351,7 +1351,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(HttpStatusCode.MethodNotAllowed == Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , HttpStatusCode.MethodNotAllowed, Subject!.StatusCode, Subject);
+                , HttpStatusCode.MethodNotAllowed, Subject!.StatusCode, new HttpResponseDump(Subject!));
         return new AndConstraint<HttpResponseMessageAssertions>(this);
     }
 
@@ -1385,7 +1385,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(HttpStatusCode.NotAcceptable == Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , HttpStatusCode.NotAcceptable, Subject!.StatusCode, Subject);
+                , HttpStatusCode.NotAcceptable, Subject!.StatusCode, new HttpResponseDump(Subject!));
         return new AndConstraint<HttpResponseMessageAssertions>(this);
     }
 
@@ -1419,7 +1419,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(HttpStatusCode.ProxyAuthenticationRequired == Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , HttpStatusCode.ProxyAuthenticationRequired, Subject!.StatusCode, Subject);
+                , HttpStatusCode.ProxyAuthenticationRequired, Subject!.StatusCode, new HttpResponseDump(Subject!));
         return new AndConstraint<HttpResponseMessageAssertions>(this);
     }
 
@@ -1453,7 +1453,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(HttpStatusCode.RequestTimeout == Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , HttpStatusCode.RequestTimeout, Subject!.StatusCode, Subject);
+                , HttpStatusCode.RequestTimeout, Subject!.StatusCode, new HttpResponseDump(Subject!));
         return new AndConstraint<HttpResponseMessageAssertions>(this);
     }
 
@@ -1488,7 +1488,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(HttpStatusCode.Conflict == Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , HttpStatusCode.Conflict, Subject!.StatusCode, Subject);
+                , HttpStatusCode.Conflict, Subject!.StatusCode, new HttpResponseDump(Subject!));
 #if FAV8
         return new AndConstraint<LocationAssertions>(new LocationAssertions(Subject, CurrentAssertionChain));
 #else
@@ -1527,7 +1527,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(HttpStatusCode.Gone == Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , HttpStatusCode.Gone, Subject!.StatusCode, Subject);
+                , HttpStatusCode.Gone, Subject!.StatusCode, new HttpResponseDump(Subject!));
 #if FAV8
         return new AndConstraint<LocationAssertions>(new LocationAssertions(Subject, CurrentAssertionChain));
 #else
@@ -1565,7 +1565,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(HttpStatusCode.LengthRequired == Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , HttpStatusCode.LengthRequired, Subject!.StatusCode, Subject);
+                , HttpStatusCode.LengthRequired, Subject!.StatusCode, new HttpResponseDump(Subject!));
         return new AndConstraint<HttpResponseMessageAssertions>(this);
     }
 
@@ -1599,7 +1599,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(HttpStatusCode.PreconditionFailed == Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , HttpStatusCode.PreconditionFailed, Subject!.StatusCode, Subject);
+                , HttpStatusCode.PreconditionFailed, Subject!.StatusCode, new HttpResponseDump(Subject!));
         return new AndConstraint<HttpResponseMessageAssertions>(this);
     }
 
@@ -1633,7 +1633,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(HttpStatusCode.RequestEntityTooLarge == Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , HttpStatusCode.RequestEntityTooLarge, Subject!.StatusCode, Subject);
+                , HttpStatusCode.RequestEntityTooLarge, Subject!.StatusCode, new HttpResponseDump(Subject!));
         return new AndConstraint<HttpResponseMessageAssertions>(this);
     }
 
@@ -1667,7 +1667,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(HttpStatusCode.RequestUriTooLong == Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , HttpStatusCode.RequestUriTooLong, Subject!.StatusCode, Subject);
+                , HttpStatusCode.RequestUriTooLong, Subject!.StatusCode, new HttpResponseDump(Subject!));
         return new AndConstraint<HttpResponseMessageAssertions>(this);
     }
 
@@ -1701,7 +1701,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(HttpStatusCode.UnsupportedMediaType == Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , HttpStatusCode.UnsupportedMediaType, Subject!.StatusCode, Subject);
+                , HttpStatusCode.UnsupportedMediaType, Subject!.StatusCode, new HttpResponseDump(Subject!));
         return new AndConstraint<HttpResponseMessageAssertions>(this);
     }
 
@@ -1735,7 +1735,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(HttpStatusCode.RequestedRangeNotSatisfiable == Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , HttpStatusCode.RequestedRangeNotSatisfiable, Subject!.StatusCode, Subject);
+                , HttpStatusCode.RequestedRangeNotSatisfiable, Subject!.StatusCode, new HttpResponseDump(Subject!));
         return new AndConstraint<HttpResponseMessageAssertions>(this);
     }
 
@@ -1769,7 +1769,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(HttpStatusCode.ExpectationFailed == Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , HttpStatusCode.ExpectationFailed, Subject!.StatusCode, Subject);
+                , HttpStatusCode.ExpectationFailed, Subject!.StatusCode, new HttpResponseDump(Subject!));
         return new AndConstraint<HttpResponseMessageAssertions>(this);
     }
 
@@ -1803,7 +1803,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(418 == (int)Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , "HttpStatusCode.ImATeapot", Subject!.StatusCode, Subject);
+                , "HttpStatusCode.ImATeapot", Subject!.StatusCode, new HttpResponseDump(Subject!));
         return new AndConstraint<HttpResponseMessageAssertions>(this);
     }
 
@@ -1837,7 +1837,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(422 == (int)Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , "HttpStatusCode.UnprocessableEntity", Subject!.StatusCode, Subject);
+                , "HttpStatusCode.UnprocessableEntity", Subject!.StatusCode, new HttpResponseDump(Subject!));
         return new AndConstraint<HttpResponseMessageAssertions>(this);
     }
 
@@ -1871,7 +1871,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(429 == (int)Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , "HttpStatusCode.TooManyRequests", Subject!.StatusCode, Subject);
+                , "HttpStatusCode.TooManyRequests", Subject!.StatusCode, new HttpResponseDump(Subject!));
         return new AndConstraint<HttpResponseMessageAssertions>(this);
     }
 
@@ -1905,7 +1905,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(HttpStatusCode.UpgradeRequired == Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , HttpStatusCode.UpgradeRequired, Subject!.StatusCode, Subject);
+                , HttpStatusCode.UpgradeRequired, Subject!.StatusCode, new HttpResponseDump(Subject!));
         return new AndConstraint<HttpResponseMessageAssertions>(this);
     }
 
@@ -1939,7 +1939,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(HttpStatusCode.InternalServerError == Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , HttpStatusCode.InternalServerError, Subject!.StatusCode, Subject);
+                , HttpStatusCode.InternalServerError, Subject!.StatusCode, new HttpResponseDump(Subject!));
         return new AndConstraint<HttpResponseMessageAssertions>(this);
     }
 
@@ -1973,7 +1973,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(HttpStatusCode.NotImplemented == Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , HttpStatusCode.NotImplemented, Subject!.StatusCode, Subject);
+                , HttpStatusCode.NotImplemented, Subject!.StatusCode, new HttpResponseDump(Subject!));
         return new AndConstraint<HttpResponseMessageAssertions>(this);
     }
 
@@ -2007,7 +2007,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(HttpStatusCode.BadGateway == Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , HttpStatusCode.BadGateway, Subject!.StatusCode, Subject);
+                , HttpStatusCode.BadGateway, Subject!.StatusCode, new HttpResponseDump(Subject!));
         return new AndConstraint<HttpResponseMessageAssertions>(this);
     }
 
@@ -2041,7 +2041,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(HttpStatusCode.ServiceUnavailable == Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , HttpStatusCode.ServiceUnavailable, Subject!.StatusCode, Subject);
+                , HttpStatusCode.ServiceUnavailable, Subject!.StatusCode, new HttpResponseDump(Subject!));
         return new AndConstraint<HttpResponseMessageAssertions>(this);
     }
 
@@ -2075,7 +2075,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(HttpStatusCode.GatewayTimeout == Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , HttpStatusCode.GatewayTimeout, Subject!.StatusCode, Subject);
+                , HttpStatusCode.GatewayTimeout, Subject!.StatusCode, new HttpResponseDump(Subject!));
         return new AndConstraint<HttpResponseMessageAssertions>(this);
     }
 
@@ -2109,7 +2109,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(HttpStatusCode.HttpVersionNotSupported == Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , HttpStatusCode.HttpVersionNotSupported, Subject!.StatusCode, Subject);
+                , HttpStatusCode.HttpVersionNotSupported, Subject!.StatusCode, new HttpResponseDump(Subject!));
         return new AndConstraint<HttpResponseMessageAssertions>(this);
     }
 #endregion
@@ -2143,7 +2143,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(102 == (int)Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , "HttpStatusCode.Processing", Subject!.StatusCode, Subject);
+                , "HttpStatusCode.Processing", Subject!.StatusCode, new HttpResponseDump(Subject!));
         return new AndConstraint<HttpResponseMessageAssertions>(this);
     }
 
@@ -2177,7 +2177,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(103 == (int)Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , "HttpStatusCode.EarlyHints", Subject!.StatusCode, Subject);
+                , "HttpStatusCode.EarlyHints", Subject!.StatusCode, new HttpResponseDump(Subject!));
         return new AndConstraint<HttpResponseMessageAssertions>(this);
     }
 
@@ -2211,7 +2211,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(207 == (int)Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , "HttpStatusCode.MultiStatus", Subject!.StatusCode, Subject);
+                , "HttpStatusCode.MultiStatus", Subject!.StatusCode, new HttpResponseDump(Subject!));
         return new AndConstraint<HttpResponseMessageAssertions>(this);
     }
 
@@ -2245,7 +2245,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(208 == (int)Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , "HttpStatusCode.AlreadyReported", Subject!.StatusCode, Subject);
+                , "HttpStatusCode.AlreadyReported", Subject!.StatusCode, new HttpResponseDump(Subject!));
         return new AndConstraint<HttpResponseMessageAssertions>(this);
     }
 
@@ -2279,7 +2279,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(226 == (int)Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , "HttpStatusCode.IMUsed", Subject!.StatusCode, Subject);
+                , "HttpStatusCode.IMUsed", Subject!.StatusCode, new HttpResponseDump(Subject!));
         return new AndConstraint<HttpResponseMessageAssertions>(this);
     }
 
@@ -2313,7 +2313,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(421 == (int)Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , "HttpStatusCode.MisdirectedRequest", Subject!.StatusCode, Subject);
+                , "HttpStatusCode.MisdirectedRequest", Subject!.StatusCode, new HttpResponseDump(Subject!));
         return new AndConstraint<HttpResponseMessageAssertions>(this);
     }
 
@@ -2347,7 +2347,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(423 == (int)Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , "HttpStatusCode.Locked", Subject!.StatusCode, Subject);
+                , "HttpStatusCode.Locked", Subject!.StatusCode, new HttpResponseDump(Subject!));
         return new AndConstraint<HttpResponseMessageAssertions>(this);
     }
 
@@ -2381,7 +2381,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(424 == (int)Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , "HttpStatusCode.FailedDependency", Subject!.StatusCode, Subject);
+                , "HttpStatusCode.FailedDependency", Subject!.StatusCode, new HttpResponseDump(Subject!));
         return new AndConstraint<HttpResponseMessageAssertions>(this);
     }
 
@@ -2415,7 +2415,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(425 == (int)Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , "HttpStatusCode.TooEarly", Subject!.StatusCode, Subject);
+                , "HttpStatusCode.TooEarly", Subject!.StatusCode, new HttpResponseDump(Subject!));
         return new AndConstraint<HttpResponseMessageAssertions>(this);
     }
 
@@ -2449,7 +2449,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(428 == (int)Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , "HttpStatusCode.PreconditionRequired", Subject!.StatusCode, Subject);
+                , "HttpStatusCode.PreconditionRequired", Subject!.StatusCode, new HttpResponseDump(Subject!));
         return new AndConstraint<HttpResponseMessageAssertions>(this);
     }
 
@@ -2483,7 +2483,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(431 == (int)Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , "HttpStatusCode.RequestHeaderFieldsTooLarge", Subject!.StatusCode, Subject);
+                , "HttpStatusCode.RequestHeaderFieldsTooLarge", Subject!.StatusCode, new HttpResponseDump(Subject!));
         return new AndConstraint<HttpResponseMessageAssertions>(this);
     }
 
@@ -2517,7 +2517,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(451 == (int)Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , "HttpStatusCode.UnavailableForLegalReasons", Subject!.StatusCode, Subject);
+                , "HttpStatusCode.UnavailableForLegalReasons", Subject!.StatusCode, new HttpResponseDump(Subject!));
         return new AndConstraint<HttpResponseMessageAssertions>(this);
     }
 
@@ -2551,7 +2551,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(506 == (int)Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , "HttpStatusCode.VariantAlsoNegotiates", Subject!.StatusCode, Subject);
+                , "HttpStatusCode.VariantAlsoNegotiates", Subject!.StatusCode, new HttpResponseDump(Subject!));
         return new AndConstraint<HttpResponseMessageAssertions>(this);
     }
 
@@ -2585,7 +2585,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(507 == (int)Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , "HttpStatusCode.InsufficientStorage", Subject!.StatusCode, Subject);
+                , "HttpStatusCode.InsufficientStorage", Subject!.StatusCode, new HttpResponseDump(Subject!));
         return new AndConstraint<HttpResponseMessageAssertions>(this);
     }
 
@@ -2619,7 +2619,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(508 == (int)Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , "HttpStatusCode.LoopDetected", Subject!.StatusCode, Subject);
+                , "HttpStatusCode.LoopDetected", Subject!.StatusCode, new HttpResponseDump(Subject!));
         return new AndConstraint<HttpResponseMessageAssertions>(this);
     }
 
@@ -2653,7 +2653,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(510 == (int)Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , "HttpStatusCode.NotExtended", Subject!.StatusCode, Subject);
+                , "HttpStatusCode.NotExtended", Subject!.StatusCode, new HttpResponseDump(Subject!));
         return new AndConstraint<HttpResponseMessageAssertions>(this);
     }
 
@@ -2687,7 +2687,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(511 == (int)Subject!.StatusCode)
             .FailWith("Expected {context:response} to be {0}{reason}, but found {1}.{2}"
-                , "HttpStatusCode.NetworkAuthenticationRequired", Subject!.StatusCode, Subject);
+                , "HttpStatusCode.NetworkAuthenticationRequired", Subject!.StatusCode, new HttpResponseDump(Subject!));
         return new AndConstraint<HttpResponseMessageAssertions>(this);
     }
 

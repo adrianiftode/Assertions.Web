@@ -77,7 +77,7 @@ public class LocationAssertions : HeadersAssertions
             .ForCondition(IsHeaderPresent(Header))
             .FailWith("Expected {context:response} to contain " +
                       "the Location HTTP header, but no such header was found in the actual response{reason}.{0}",
-                Subject);
+                new HttpResponseDump(Subject!));
 #if FAV8
         return new AndConstraint<HeadersAssertions>(new HeadersAssertions(Subject, Header, CurrentAssertionChain));
 #else

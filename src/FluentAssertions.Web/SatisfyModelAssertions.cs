@@ -60,7 +60,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(success)
             .FailWith("Expected {context:response} to have a content equivalent to a model of type {0}, but the JSON representation could not be parsed, as the operation failed with the following message: {2}{reason}. {1}",
-                modelType?.ToString() ?? "unknown type", Subject, errorMessage);
+                modelType?.ToString() ?? "unknown type", new HttpResponseDump(Subject!), errorMessage);
 
         var failuresFromAssertions = CollectFailuresFromAssertion(assertion!, model);
 
@@ -74,7 +74,7 @@ public partial class HttpResponseMessageAssertions
                 .BecauseOf(because, becauseArgs)
                 .FailWith(
                     "Expected {context:response} to satisfy one or more model assertions, but it wasn't{reason}: {0}{1}",
-                    new AssertionsFailures(failuresFromAssertions), Subject);
+                    new AssertionsFailuresText(failuresFromAssertions), new HttpResponseDump(Subject!));
         }
 
         return new AndConstraint<HttpResponseMessageAssertions>(this);
@@ -138,7 +138,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(success)
             .FailWith("Expected {context:response} to have a content equivalent to a model of type {0}, but the JSON representation could not be parsed, as the operation failed with the following message: {2}{reason}. {1}",
-                modelType?.ToString() ?? "unknown type", Subject, errorMessage);
+                modelType?.ToString() ?? "unknown type", new HttpResponseDump(Subject!), errorMessage);
 
         var failuresFromAssertions = CollectFailuresFromAssertion(assertion!, model);
 
@@ -152,7 +152,7 @@ public partial class HttpResponseMessageAssertions
                 .BecauseOf(because, becauseArgs)
                 .FailWith(
                     "Expected {context:response} to satisfy one or more model assertions, but it wasn't{reason}: {0}{1}",
-                    new AssertionsFailures(failuresFromAssertions), Subject);
+                    new AssertionsFailuresText(failuresFromAssertions), new HttpResponseDump(Subject!));
         }
 
         return new AndConstraint<HttpResponseMessageAssertions>(this);
@@ -220,7 +220,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(success)
             .FailWith("Expected {context:response} to have a content equivalent to a model of type {0}, but the JSON representation could not be parsed, as the operation failed with the following message: {2}{reason}. {1}",
-                modelType?.ToString() ?? "unknown type", Subject, errorMessage);
+                modelType?.ToString() ?? "unknown type", new HttpResponseDump(Subject!), errorMessage);
 
         var failuresFromAssertions = CollectFailuresFromAssertion(assertionCaller!, model);
 
@@ -234,7 +234,7 @@ public partial class HttpResponseMessageAssertions
                 .BecauseOf(because, becauseArgs)
                 .FailWith(
                     "Expected {context:response} to satisfy one or more model assertions, but it wasn't{reason}: {0}{1}",
-                    new AssertionsFailures(failuresFromAssertions), Subject);
+                    new AssertionsFailuresText(failuresFromAssertions), new HttpResponseDump(Subject!));
         }
 
         return new AndConstraint<HttpResponseMessageAssertions>(this);
@@ -306,7 +306,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(success)
             .FailWith("Expected {context:response} to have a content equivalent to a model of type {0}, but the JSON representation could not be parsed, as the operation failed with the following message: {2}{reason}. {1}",
-                modelType?.ToString() ?? "unknown type", Subject, errorMessage);
+                modelType?.ToString() ?? "unknown type", new HttpResponseDump(Subject!), errorMessage);
 
         var failuresFromAssertions = CollectFailuresFromAssertion(assertionCaller!, subjectModel);
 
@@ -320,7 +320,7 @@ public partial class HttpResponseMessageAssertions
                 .BecauseOf(because, becauseArgs)
                 .FailWith(
                     "Expected {context:response} to satisfy one or more model assertions, but it wasn't{reason}: {0}{1}",
-                    new AssertionsFailures(failuresFromAssertions), Subject);
+                    new AssertionsFailuresText(failuresFromAssertions), new HttpResponseDump(Subject!));
         }
 
         return new AndConstraint<HttpResponseMessageAssertions>(this);
