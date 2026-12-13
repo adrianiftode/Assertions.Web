@@ -311,16 +311,21 @@ public class RegistrationFreeFailureRenderingSpecs
 
         start.Set();
 
-        foreach (var thread in writers)
+        try
         {
-            thread.Join();
+            foreach (var thread in writers)
+            {
+                thread.Join();
+            }
         }
-
-        Volatile.Write(ref stop, 1);
-
-        foreach (var thread in readers)
+        finally
         {
-            thread.Join();
+            Volatile.Write(ref stop, 1);
+
+            foreach (var thread in readers)
+            {
+                thread.Join();
+            }
         }
 
         // Assert
