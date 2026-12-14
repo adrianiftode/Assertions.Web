@@ -1,8 +1,6 @@
 ﻿#if AAV
-using AwesomeAssertions.Formatting;
 using AwesomeAssertions.Primitives;
 #else
-using FluentAssertions.Formatting;
 using FluentAssertions.Primitives;
 #endif
 
@@ -63,12 +61,6 @@ namespace FluentAssertions.Web;
 /// <seealso cref="LocationAssertions"/>
 public partial class HttpResponseMessageAssertions : ReferenceTypeAssertions<HttpResponseMessage, HttpResponseMessageAssertions>
 {
-    static HttpResponseMessageAssertions()
-    {
-        Formatter.AddFormatter(new HttpResponseMessageFormatter());
-        Formatter.AddFormatter(new AssertionsFailuresFormatter());
-    }
-
 #if FAV8
     /// <summary>
     /// Initialized a new instance of the <see cref="HttpResponseMessageAssertions"/>

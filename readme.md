@@ -118,6 +118,18 @@ using HttpMessageFormatter;
 var formatted = response.Format();
 ```
 
+### Failure rendering and formatter registration
+
+The FluentAssertions/AwesomeAssertions flavours render the request/response dump directly in their own failure messages. To keep concurrent assertions safe, the assertion libraries no longer register `HttpResponseMessageFormatter` (or any other formatter) in the framework's formatter collection while assertions run. Consequences:
+
+- `Formatter.ToString(response)` no longer automatically expands an `HttpResponseMessage` into the request/response dump. The dump is attached only to the failure messages produced by these assertion libraries.
+- If you also want that dump from `Formatter.ToString(response)` (or from any other FluentAssertions formatting), register the public `HttpResponseMessageFormatter` yourself during single-threaded initialization, for example:
+  ```csharp
+  Formatter.AddFormatter(new HttpResponseMessageFormatter());
+  ```
+- A custom `IValueFormatter` that targets `HttpResponseMessage` no longer intercepts the dump added to these libraries' failure messages; the dump is rendered inline and only for those messages. Your formatter still applies to any other `HttpResponseMessage` value you format yourself.
+- `HttpResponseMessageFormatter` (in `FluentAssertions.Formatting` / `AwesomeAssertions.Formatting`) is still shipped and supported — only its automatic registration was removed.
+
 ## End-to-end example
 
 One canonical fluent integration test covers FluentAssertions 6/7, FluentAssertions v8 and AwesomeAssertions; an equivalent Shouldly test shows that framework's standalone composition. The scenario is the normal usage path of an HTTP API: `POST /api/comments` creates a comment, and the response carries

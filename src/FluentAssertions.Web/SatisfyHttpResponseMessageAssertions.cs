@@ -56,7 +56,7 @@ public partial class HttpResponseMessageAssertions
                 .BecauseOf(because, becauseArgs)
                 .FailWith(
                     "Expected {context:response} to satisfy one or more assertions, but it wasn't{reason}: {0}{1}",
-                    new AssertionsFailures(failuresFromAssertions), Subject);
+                    new AssertionsFailuresText(failuresFromAssertions), new HttpResponseDump(Subject!));
         }
 
         return new AndConstraint<HttpResponseMessageAssertions>(this);
@@ -116,7 +116,7 @@ public partial class HttpResponseMessageAssertions
                 .BecauseOf(because, becauseArgs)
                 .FailWith(
                     "Expected {context:response} to satisfy one or more assertions, but it wasn't{reason}: {0}{1}",
-                    new AssertionsFailures(failuresFromAssertions), Subject);
+                    new AssertionsFailuresText(failuresFromAssertions), new HttpResponseDump(Subject!));
         }
 
         return new AndConstraint<HttpResponseMessageAssertions>(this);

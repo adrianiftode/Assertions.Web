@@ -16,6 +16,18 @@ namespace FluentAssertions.Formatting;
 /// <summary>
 /// FluentAssertions formatter for HTTP response messages using HttpMessageFormatter.
 /// </summary>
+/// <remarks>
+/// <para>
+/// The HTTP assertion libraries render the request/response dump inline in their own failure messages and
+/// no longer register this formatter automatically. Register it explicitly during single-threaded
+/// initialization (for example with <c>Formatter.AddFormatter(new HttpResponseMessageFormatter())</c>) if
+/// you want <c>Formatter.ToString(response)</c> to expand an <see cref="HttpResponseMessage"/>.
+/// </para>
+/// <para>
+/// Because the dump is passed to assertions as a plain inline value, a custom formatter that targets
+/// <see cref="HttpResponseMessage"/> no longer intercepts the dump added by these assertion libraries.
+/// </para>
+/// </remarks>
 public class HttpResponseMessageFormatter : IValueFormatter
 {
     /// <summary>

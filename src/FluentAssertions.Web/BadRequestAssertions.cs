@@ -107,7 +107,7 @@ public class BadRequestAssertions : HttpResponseMessageAssertions
             .FailWith("Expected {context:response} " +
                       "to contain an error message related to the {0} field, but was not found." +
                       "{1}",
-                expectedErrorField, Subject);
+                expectedErrorField, new HttpResponseDump(Subject!));
 
         var errorsMessages = hasErrorsProperty ? errorsProperty.First().GetStringValuesOf(expectedErrorField) : json.GetStringValuesOf(expectedErrorField);
         var matchFound = errorsMessages.Any(errorMessage =>
@@ -130,7 +130,7 @@ public class BadRequestAssertions : HttpResponseMessageAssertions
                               "{2}",
                         expectedWildcardErrorMessage,
                         expectedErrorField,
-                        Subject);
+                        new HttpResponseDump(Subject!));
 
         return new AndConstraint<BadRequestAssertions>(this);
     }
@@ -182,7 +182,7 @@ public class BadRequestAssertions : HttpResponseMessageAssertions
             .FailWith("Expected {context:response} " +
                       "to contain an error message related to the {0} field, but was not found." +
                       "{1}",
-                expectedErrorField, Subject);
+                expectedErrorField, new HttpResponseDump(Subject!));
 
         var parent = hasErrorsProperty ? ErrorsPropertyName : json.GetParentKey(expectedErrorField);
         var children = json.GetChildrenNames(parent);
@@ -197,7 +197,7 @@ public class BadRequestAssertions : HttpResponseMessageAssertions
             .FailWith("Expected {context:response} " +
                       "to only contain an error message related to the {0} field, but more than this one was found." +
                       "{1}",
-                expectedErrorField, Subject);
+                expectedErrorField, new HttpResponseDump(Subject!));
 
         var allErrorsMessages = (hasErrorsProperty ? errorsProperty.First().GetStringValuesOf(expectedErrorField) : json.GetStringValuesOf(expectedErrorField)).ToList();
         var expectedWildcardErrorMessageMatchFound = allErrorsMessages.Any(headerValue =>
@@ -220,7 +220,7 @@ public class BadRequestAssertions : HttpResponseMessageAssertions
                               "{2}",
                         expectedWildcardErrorMessage,
                         expectedErrorField,
-                        Subject);
+                        new HttpResponseDump(Subject!));
 
 #if FAV8
         CurrentAssertionChain
@@ -232,7 +232,7 @@ public class BadRequestAssertions : HttpResponseMessageAssertions
             .FailWith("Expected {context:response} " +
                       "to only contain an error message related to the {0} field and message {1}, but more than this one was found." +
                       "{2}",
-                expectedErrorField, expectedWildcardErrorMessage, Subject);
+                expectedErrorField, expectedWildcardErrorMessage, new HttpResponseDump(Subject!));
 
         return new AndConstraint<BadRequestAssertions>(this);
     }
@@ -278,7 +278,7 @@ public class BadRequestAssertions : HttpResponseMessageAssertions
             .ForCondition(!fields.Any(c => string.Equals(c, expectedErrorField, StringComparison.OrdinalIgnoreCase)))
             .FailWith("Expected {context:response} " +
                       "to not contain an error message related to the {0} field, but was found.{1}",
-                expectedErrorField, Subject);
+                expectedErrorField, new HttpResponseDump(Subject!));
 
         return new AndConstraint<BadRequestAssertions>(this);
     }
@@ -331,7 +331,7 @@ public class BadRequestAssertions : HttpResponseMessageAssertions
                               "but no such message was found in the actual error messages list." +
                               "{1}",
                         expectedWildcardErrorMessage,
-                        Subject);
+                        new HttpResponseDump(Subject!));
 
         return new AndConstraint<BadRequestAssertions>(this);
     }

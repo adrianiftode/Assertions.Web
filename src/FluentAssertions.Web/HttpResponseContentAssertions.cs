@@ -46,7 +46,7 @@ public partial class HttpResponseMessageAssertions
 #endif
             .ForCondition(string.IsNullOrEmpty(content))
             .BecauseOf(because, becauseArgs)
-            .FailWith("Expected {context:response} to have no content. {0}", Subject);
+            .FailWith("Expected {context:response} to have no content. {0}", new HttpResponseDump(Subject!));
 
         return new AndConstraint<HttpResponseMessageAssertions>(this);
     }
@@ -143,7 +143,7 @@ public partial class HttpResponseMessageAssertions
             .BecauseOf(because, becauseArgs)
             .ForCondition(success)
             .FailWith("Expected {context:response} to have a content equivalent to a model of type {0}, but the JSON representation could not be parsed, as the operation failed with the following message: {2}{reason}. {1}",
-                expectedModelType.ToString() ?? "unknown type", Subject, errorMessage);
+                expectedModelType.ToString() ?? "unknown type", new HttpResponseDump(Subject!), errorMessage);
 
         string[] failures;
 
@@ -162,8 +162,8 @@ public partial class HttpResponseMessageAssertions
                    .BecauseOf(because, becauseArgs)
                    .ForCondition(failures.Length == 0)
                    .FailWith("Expected {context:response} to have a content equivalent to a model, but it has differences:{0}{reason}. {1}",
-                       new AssertionsFailures(failures),
-                       Subject);
+                       new AssertionsFailuresText(failures),
+                       new HttpResponseDump(Subject!));
 
         return new AndConstraint<HttpResponseMessageAssertions>(this);
     }
@@ -216,7 +216,7 @@ public partial class HttpResponseMessageAssertions
                 .BecauseOf(because, becauseArgs)
                 .FailWith("Expected {context:response} to match the wildcard pattern {0} in its content, but content was <null>{reason}. {1}",
                     expectedWildcardText,
-                    Subject);
+                    new HttpResponseDump(Subject!));
         }
 
         string[] failures;
@@ -236,8 +236,8 @@ public partial class HttpResponseMessageAssertions
                    .BecauseOf(because, becauseArgs)
                    .ForCondition(failures.Length == 0)
                    .FailWith("Expected {context:response} to match a wildcard pattern in its content, but does not since:{0}{reason}. {1}",
-                       new AssertionsFailures(failures),
-                       Subject);
+                       new AssertionsFailuresText(failures),
+                       new HttpResponseDump(Subject!));
 
         return new AndConstraint<HttpResponseMessageAssertions>(this);
     }
