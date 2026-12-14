@@ -277,7 +277,7 @@ deploy:
     # Dedicated key scoped to the Assertions.Web* package ids, so this feed's key
     # cannot publish the FluentAssertions.* or AwesomeAssertions.* flavours.
     api_key:
-      secure: ILZ0tB1DxRpvHebAZHCp3ZqAWtzbScYp3kpDQuBgo2zgpEE6a+jEWnp+OwFS/sIU
+      secure: xlV4KRm9A9QWgLnhNayjS3U7jvj6JEb4FaXqI7nURMawtuJRSy3u8siQZMRMtiQs
     skip_symbols: true
     artifact: AssertionsWebPackages
     on:
@@ -288,7 +288,7 @@ deploy:
 
   - provider: NuGet
     api_key:
-      secure: TI2aIz+36rjhl1w77/QPj6XQE/fUD0CE4WbzuC19QvBru1hUVbBgsi3M+AeAwviq
+      secure: J8C9cE77AbyVfPffjWNUT56rHRARHhIvr0oXSNxek26K3TkXY9SIhNpS7rKTX+iU
     skip_symbols: true
     artifact: FluentAssertionsPackages
     on:
@@ -299,7 +299,7 @@ deploy:
 
   - provider: NuGet
     api_key:
-      secure: TI2aIz+36rjhl1w77/QPj6XQE/fUD0CE4WbzuC19QvBru1hUVbBgsi3M+AeAwviq
+      secure: J8C9cE77AbyVfPffjWNUT56rHRARHhIvr0oXSNxek26K3TkXY9SIhNpS7rKTX+iU
     skip_symbols: true
     artifact: FluentAssertionsV8Packages
     on:
@@ -310,7 +310,7 @@ deploy:
 
   - provider: NuGet
     api_key:
-      secure: tPSdrEduoIgvnwl7vOQs24isHiEDq+sl/aAEK0fkNZuSHY2I/HLLn8qKeOrg5tMl
+      secure: /+0BGxiusSopdv7UstQb4CCzCAI8tcPknYCRMHOFDi4mPE+H/XU88o0eGMBqUME7
     skip_symbols: true
     artifact: HttpMessageFormatterPackage
     on:
@@ -320,7 +320,7 @@ deploy:
 
   - provider: NuGet
     api_key:
-      secure: sljGvf+D/LFJzJRfrUrCEdz1mqBb03ErBJZ3rFzjFnl1J+2EDec9T16+VUckZ4xp
+      secure: TcdWZDDENaqei5l850s8SgKpbl0/OJfZNoHDZ0k7iobJnVfNGvXUlLZIc+d7sDn+
     skip_symbols: true
     artifact: AwesomeAssertionsPackages
     on:
@@ -330,7 +330,7 @@ deploy:
 
   - provider: NuGet
     api_key:
-      secure: 1hVdUKkqz1DCt4150nwmELU9SKCv6fVDsXJaE7KXuyawZc2FOWiMwtI+u5IUw/Vz
+      secure: rm7JTXgG75XiPh53nJj+xuFFfP+p4+mrrXRoh1F5gZPaxwgdsaSWenioWnysR9Me
     skip_symbols: true
     artifact: ShouldlyPackages
     on:
