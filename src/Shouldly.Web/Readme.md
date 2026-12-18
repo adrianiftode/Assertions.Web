@@ -1,6 +1,6 @@
 # Shouldly.Web
 
-A [Shouldly](https://shouldly.io/) extension over the `HttpResponseMessage` object. It provides HTTP-specific assertions whose failure messages include the HTTP Request and Response, so test failures show the whole conversation and less time with debugging is spent.
+A [Shouldly](https://docs.shouldly.org/) extension over the `HttpResponseMessage` object. It provides HTTP-specific assertions whose failure messages include the HTTP Request and Response, so test failures show the whole conversation and less time with debugging is spent.
 
 > This is an unofficial, community-maintained extension and is **not endorsed by the Shouldly project**. It requires Shouldly >= 5.0.0-preview.2 and is itself a prerelease until Shouldly 5.0.0 is stable.
 
